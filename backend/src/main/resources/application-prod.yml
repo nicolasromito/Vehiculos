@@ -1,0 +1,6 @@
+# Todos los valores vienen del entorno. Sin valores por defecto.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}

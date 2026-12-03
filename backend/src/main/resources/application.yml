@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: vehiculos
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/vehiculos}
+    username: ${DB_USER:vehiculos_owner}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      base-path: /api/actuator
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
