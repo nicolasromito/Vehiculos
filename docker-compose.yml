@@ -8,10 +8,15 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Definir POSTGRES_DB en .env}
       POSTGRES_USER: ${POSTGRES_USER:?Definir POSTGRES_USER en .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}
+      DB_MIGRATION_USER: ${DB_MIGRATION_USER:?Definir DB_MIGRATION_USER en .env}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Definir DB_MIGRATION_PASSWORD en .env}
+      DB_APP_USER: ${DB_APP_USER:?Definir DB_APP_USER en .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Definir DB_APP_PASSWORD en .env}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s

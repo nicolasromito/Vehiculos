@@ -1,16 +1,18 @@
 spring:
   application:
     name: vehiculos
-  datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/vehiculos}
-    username: ${DB_USER:vehiculos_owner}
-    password: ${DB_PASSWORD:}
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
   flyway:
     enabled: true
+    clean-disabled: true
+    # Flyway usa el usuario de migraciones; la aplicación usa spring.datasource (usuario sin DDL)
+    user: ${DB_MIGRATION_USER}
+    password: ${DB_MIGRATION_PASSWORD}
+    placeholders:
+      app_user: ${DB_APP_USER}
 
 server:
   error:
