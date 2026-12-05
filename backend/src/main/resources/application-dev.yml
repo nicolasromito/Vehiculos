@@ -11,3 +11,8 @@ server:
     session:
       cookie:
         secure: false   # en tu máquina se usa http://localhost, sin HTTPS
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
