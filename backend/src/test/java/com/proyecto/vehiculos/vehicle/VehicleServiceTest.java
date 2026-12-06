@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
+import com.proyecto.vehiculos.storage.StorageCleanupService;
+import org.mockito.InOrder;
+import static org.mockito.Mockito.inOrder;
 import java.math.BigDecimal;
 import java.util.Optional;
 
@@ -23,13 +25,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 class VehicleServiceTest {
 
     private final VehicleRepository repositorio = mock(VehicleRepository.class);
     private final AuditService auditoria = mock(AuditService.class);
-    private final VehicleService servicio = new VehicleService(repositorio, auditoria);
-
+    private final StorageCleanupService limpieza = mock(StorageCleanupService.class);
+    private final VehicleService servicio = new VehicleService(repositorio, auditoria, limpieza);
     private static VehicleRequest solicitud(String nombre) {
         return new VehicleRequest(nombre, 2022, 45000, FuelType.NAFTA, Transmission.MANUAL,
                 new BigDecimal("18500000.00"), CurrencyCode.ARS, "https://ejemplo.com/a");
@@ -113,13 +115,37 @@ class VehicleServiceTest {
     }
 
     @Test
-    void eliminarUnVehiculoInexistenteDaNotFound() {
+    void eliminarProgramaElBorradoDeLaCarpetaDelVehiculoEnElAlmacenamiento() {
+        when(repositorio.findById(5L)).thenReturn(Optional.of(vehiculoExistente()));
+
+        servicio.eliminar(5L);
+
+        verify(limpieza).schedulePrefixDeletion("vehicles/5/");
+        verifyNoMoreInteractions(limpieza);
+    }
+
+    @Test
+    void eliminarBorraLasFilasProgramaLaLimpiezaYRecienDespuesAudita() {
+        Vehicle existente = vehiculoExistente();
+        when(repositorio.findById(5L)).thenReturn(Optional.of(existente));
+
+        servicio.eliminar(5L);
+
+        InOrder orden = inOrder(repositorio, limpieza, auditoria);
+        orden.verify(repositorio).delete(existente);
+        orden.verify(limpieza).schedulePrefixDeletion("vehicles/5/");
+        orden.verify(auditoria).registrar(AuditAction.VEHICLE_DELETED, "Vehicle", 5L);
+    }
+
+    @Test
+    void eliminarUnVehiculoInexistenteDaNotFoundYNoProgramaNada() {
         when(repositorio.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> servicio.eliminar(99L));
 
         verify(repositorio, never()).delete(any());
         verifyNoInteractions(auditoria);
+        verifyNoInteractions(limpieza);
     }
 
     // --------------------------------------------------------------- público

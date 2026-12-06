@@ -3,6 +3,7 @@ package com.proyecto.vehiculos.vehicle;
 import com.proyecto.vehiculos.audit.AuditAction;
 import com.proyecto.vehiculos.audit.AuditService;
 import com.proyecto.vehiculos.common.NotFoundException;
+import com.proyecto.vehiculos.storage.StorageCleanupService;
 import com.proyecto.vehiculos.vehicle.dto.VehicleRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -23,10 +24,14 @@ public class VehicleService {
 
     private final VehicleRepository vehicles;
     private final AuditService audit;
+    private final StorageCleanupService storageCleanup;
 
-    public VehicleService(VehicleRepository vehicles, AuditService audit) {
+    public VehicleService(VehicleRepository vehicles,
+                          AuditService audit,
+                          StorageCleanupService storageCleanup) {
         this.vehicles = vehicles;
         this.audit = audit;
+        this.storageCleanup = storageCleanup;
     }
 
     // ---------------------------------------------------------------- Público
@@ -100,12 +105,15 @@ public class VehicleService {
 
     /**
      * Elimina el vehículo. Sus filas de fotos se borran en cascada.
-     * La limpieza de los archivos en el almacenamiento se agrega en el módulo 5.
+     * Los archivos del almacenamiento NO se borran acá: se programa el borrado de la carpeta
+     * "vehicles/{id}/" en la misma transacción, y el job de limpieza lo cumple con reintentos.
+     * Así, o se confirma todo (filas + tarea) o no se confirma nada.
      */
     @Transactional
     public void eliminar(Long id) {
         Vehicle vehiculo = buscar(id);
         vehicles.delete(vehiculo);
+        storageCleanup.schedulePrefixDeletion("vehicles/" + id + "/");
 
         audit.registrar(AuditAction.VEHICLE_DELETED, ENTIDAD, id);
     }

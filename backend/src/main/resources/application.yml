@@ -45,6 +45,14 @@ app:
     # Vacíos por defecto: si faltan, no se crea ningún administrador
     admin-username: ${ADMIN_USERNAME:}
     admin-password: ${ADMIN_PASSWORD:}
+  storage:
+    # Valores vacíos por defecto: la validación de StorageProperties impide arrancar si falta alguno
+    endpoint: ${STORAGE_ENDPOINT:}
+    region: ${STORAGE_REGION:}
+    bucket: ${STORAGE_BUCKET:}
+    access-key-id: ${STORAGE_ACCESS_KEY_ID:}
+    secret-access-key: ${STORAGE_SECRET_ACCESS_KEY:}
+    public-base-url: ${STORAGE_PUBLIC_BASE_URL:}
 springdoc:
   api-docs:
     enabled: false      # apagado por defecto: solo desarrollo lo enciende
