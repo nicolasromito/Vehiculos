@@ -13,6 +13,12 @@ spring:
     password: ${DB_MIGRATION_PASSWORD}
     placeholders:
       app_user: ${DB_APP_USER}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB        # una foto
+      max-request-size: 11MB     # una foto + el "sobre" multipart
+      file-size-threshold: 10MB  # las fotos permitidas se quedan en memoria, nunca en archivos temporales
 
 server:
   error:

@@ -1,5 +1,6 @@
 package com.proyecto.vehiculos.vehicle.dto;
 
+import com.proyecto.vehiculos.image.dto.ImageResponse;
 import com.proyecto.vehiculos.vehicle.CurrencyCode;
 import com.proyecto.vehiculos.vehicle.FuelType;
 import com.proyecto.vehiculos.vehicle.Transmission;
@@ -7,8 +8,9 @@ import com.proyecto.vehiculos.vehicle.Vehicle;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
-/** Lo que ve el administrador: incluye estado y fechas. */
+/** Lo que ve el administrador: incluye estado, fechas y todas las fotos (con su id y orden). */
 public record AdminVehicleResponse(
         Long id,
         String name,
@@ -21,9 +23,10 @@ public record AdminVehicleResponse(
         String publicationUrl,
         boolean available,
         Instant createdAt,
-        Instant updatedAt) {
+        Instant updatedAt,
+        List<ImageResponse> images) {
 
-    public static AdminVehicleResponse from(Vehicle vehicle) {
+    public static AdminVehicleResponse from(Vehicle vehicle, List<ImageResponse> images) {
         return new AdminVehicleResponse(
                 vehicle.getId(),
                 vehicle.getName(),
@@ -36,6 +39,7 @@ public record AdminVehicleResponse(
                 vehicle.getPublicationUrl(),
                 vehicle.isAvailable(),
                 vehicle.getCreatedAt(),
-                vehicle.getUpdatedAt());
+                vehicle.getUpdatedAt(),
+                images);
     }
 }

@@ -2,6 +2,11 @@ package com.proyecto.vehiculos.vehicle;
 
 import com.proyecto.vehiculos.common.ApiExceptionHandler;
 import com.proyecto.vehiculos.common.NotFoundException;
+import com.proyecto.vehiculos.image.ImageMapper;
+import com.proyecto.vehiculos.image.VehicleImage;
+import com.proyecto.vehiculos.image.VehicleImageService;
+import com.proyecto.vehiculos.storage.StorageService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -13,10 +18,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -41,10 +50,17 @@ class AdminVehicleControllerTest {
             """;
 
     private final VehicleService servicio = mock(VehicleService.class);
+    private final VehicleImageService imagenes = mock(VehicleImageService.class);
+    private final StorageService almacenamiento = mock(StorageService.class);
     private final MockMvc mvc = MockMvcBuilders
-            .standaloneSetup(new AdminVehicleController(servicio))
+            .standaloneSetup(new AdminVehicleController(servicio, imagenes, new ImageMapper(almacenamiento)))
             .setControllerAdvice(new ApiExceptionHandler())
             .build();
+
+    @BeforeEach
+    void prepararAlmacenamiento() {
+        when(almacenamiento.publicUrl(anyString())).thenAnswer(i -> "https://cdn.test/" + i.getArgument(0));
+    }
 
     private static Vehicle vehiculo(boolean disponible) {
         Vehicle v = new Vehicle("Fiat Cronos", 2022, 45000, FuelType.NAFTA, Transmission.MANUAL,
@@ -52,6 +68,12 @@ class AdminVehicleControllerTest {
         v.setAvailable(disponible);
         ReflectionTestUtils.setField(v, "id", 5L);
         return v;
+    }
+
+    private static VehicleImage foto(long id, int orden, boolean principal) {
+        VehicleImage f = new VehicleImage("vehicles/5/k" + id, orden, principal, 3000, 2000);
+        ReflectionTestUtils.setField(f, "id", id);
+        return f;
     }
 
     // ---------------------------------------------------------------- crear
@@ -64,7 +86,8 @@ class AdminVehicleControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", "/api/admin/vehicles/5"))
                 .andExpect(jsonPath("$.id").value(5))
-                .andExpect(jsonPath("$.available").value(false));
+                .andExpect(jsonPath("$.available").value(false))
+                .andExpect(jsonPath("$.images").isEmpty());
     }
 
     @Test
@@ -109,6 +132,17 @@ class AdminVehicleControllerTest {
         mvc.perform(put("/api/admin/vehicles/5").contentType(MediaType.APPLICATION_JSON).content(JSON_VALIDO))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Fiat Cronos"));
+    }
+
+    @Test
+    void actualizarIncluyeLasFotosDelVehiculo() throws Exception {
+        when(servicio.actualizar(eq(5L), any())).thenReturn(vehiculo(true));
+        when(imagenes.listar(5L)).thenReturn(List.of(foto(11, 1, true)));
+
+        mvc.perform(put("/api/admin/vehicles/5").contentType(MediaType.APPLICATION_JSON).content(JSON_VALIDO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.images", hasSize(1)))
+                .andExpect(jsonPath("$.images[0].id").value(11));
     }
 
     @Test
@@ -169,6 +203,35 @@ class AdminVehicleControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].available").value(false))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void listarIncluyeLasFotosDeCadaVehiculo() throws Exception {
+        when(servicio.listarTodos(0, 12))
+                .thenReturn(new PageImpl<>(List.of(vehiculo(true)), PageRequest.of(0, 12), 1));
+        when(imagenes.listarPorVehiculo(anyCollection()))
+                .thenReturn(Map.of(5L, List.of(foto(11, 1, true), foto(12, 2, false))));
+
+        mvc.perform(get("/api/admin/vehicles"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].images", hasSize(2)))
+                .andExpect(jsonPath("$.content[0].images[1].id").value(12));
+    }
+
+    // ---------------------------------------------------------------- detalle
+
+    @Test
+    void obtenerIncluyeTodasLasFotosConSuIdOrdenYUrls() throws Exception {
+        when(servicio.obtener(5L)).thenReturn(vehiculo(true));
+        when(imagenes.listar(5L)).thenReturn(List.of(foto(11, 1, true), foto(12, 2, false)));
+
+        mvc.perform(get("/api/admin/vehicles/5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.images", hasSize(2)))
+                .andExpect(jsonPath("$.images[0].id").value(11))
+                .andExpect(jsonPath("$.images[0].primary").value(true))
+                .andExpect(jsonPath("$.images[1].displayOrder").value(2))
+                .andExpect(jsonPath("$.images[1].urls.thumb").value("https://cdn.test/vehicles/5/k12/thumb.webp"));
     }
 
     // -------------------------------------------------------------- seguridad

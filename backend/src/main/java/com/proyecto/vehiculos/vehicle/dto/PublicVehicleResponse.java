@@ -1,5 +1,6 @@
 package com.proyecto.vehiculos.vehicle.dto;
 
+import com.proyecto.vehiculos.image.dto.PublicImageResponse;
 import com.proyecto.vehiculos.vehicle.CurrencyCode;
 import com.proyecto.vehiculos.vehicle.FuelType;
 import com.proyecto.vehiculos.vehicle.Transmission;
@@ -7,7 +8,7 @@ import com.proyecto.vehiculos.vehicle.Vehicle;
 
 import java.math.BigDecimal;
 
-/** Lo que ven los visitantes. Solo datos pensados para el público. */
+/** Lo que ven los visitantes en el catálogo: datos del vehículo y su foto principal (si tiene). */
 public record PublicVehicleResponse(
         Long id,
         String name,
@@ -17,9 +18,10 @@ public record PublicVehicleResponse(
         Transmission transmission,
         BigDecimal price,
         CurrencyCode currency,
-        String publicationUrl) {
+        String publicationUrl,
+        PublicImageResponse cover) {
 
-    public static PublicVehicleResponse from(Vehicle vehicle) {
+    public static PublicVehicleResponse from(Vehicle vehicle, PublicImageResponse cover) {
         return new PublicVehicleResponse(
                 vehicle.getId(),
                 vehicle.getName(),
@@ -29,6 +31,7 @@ public record PublicVehicleResponse(
                 vehicle.getTransmission(),
                 vehicle.getPrice(),
                 vehicle.getCurrency(),
-                vehicle.getPublicationUrl());
+                vehicle.getPublicationUrl(),
+                cover);
     }
 }

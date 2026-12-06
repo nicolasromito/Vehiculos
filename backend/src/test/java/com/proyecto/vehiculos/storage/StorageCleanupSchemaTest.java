@@ -84,7 +84,7 @@ class StorageCleanupSchemaTest {
 
     @Test
     void rechazaCaracteresRaros() {
-        assertThatThrownBy(() -> insert("KEY", "vehicles/12/foto con espacio.webp"))
+        assertThatThrownBy(() -> insert("KEY", "bad path.webp"))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

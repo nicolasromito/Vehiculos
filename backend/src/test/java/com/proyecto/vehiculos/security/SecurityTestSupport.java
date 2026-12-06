@@ -7,6 +7,8 @@ import com.proyecto.vehiculos.config.AppSecurityProperties;
 import com.proyecto.vehiculos.config.AuthConfig;
 import com.proyecto.vehiculos.config.PasswordConfig;
 import com.proyecto.vehiculos.config.SecurityConfig;
+import com.proyecto.vehiculos.image.AdminVehicleImageController;   // NUEVO
+import com.proyecto.vehiculos.image.VehicleImageService;           // NUEVO
 import com.proyecto.vehiculos.user.Role;
 import com.proyecto.vehiculos.user.User;
 import com.proyecto.vehiculos.vehicle.AdminVehicleController;
@@ -34,10 +36,12 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-
+import com.proyecto.vehiculos.image.ImageMapper;
+import com.proyecto.vehiculos.storage.StorageService;
+import org.mockito.ArgumentMatchers;
 /**
  * Entorno común de las pruebas de seguridad: usa la configuración de seguridad REAL
- * (cadena de filtros, CSRF, roles) con el servicio de vehículos simulado. No necesita base de datos.
+ * (cadena de filtros, CSRF, roles) con los servicios simulados. No necesita base de datos.
  */
 @SpringJUnitWebConfig(SecurityTestSupport.TestConfig.class)
 abstract class SecurityTestSupport {
@@ -53,6 +57,8 @@ abstract class SecurityTestSupport {
             PasswordConfig.class,
             AuthController.class,
             AdminVehicleController.class,
+            AdminVehicleImageController.class,
+            ImageMapper.class,
             PublicVehicleController.class,
             ApiExceptionHandler.class
     })
@@ -69,6 +75,11 @@ abstract class SecurityTestSupport {
         }
 
         @Bean
+        VehicleImageService vehicleImageService() {
+            return Mockito.mock(VehicleImageService.class);
+        }
+
+        @Bean
         UserDetailsService userDetailsService(PasswordEncoder encoder) {
             String hash = encoder.encode(CONTRASENA);
             // Objeto nuevo en cada consulta: Spring borra el hash del objeto después de autenticar.
@@ -79,6 +90,14 @@ abstract class SecurityTestSupport {
                 throw new UsernameNotFoundException("Usuario no encontrado");
             };
         }
+                //almacenamiento simulado que arma URLs predecibles
+        @Bean
+        StorageService storageService() {
+            StorageService almacenamiento = Mockito.mock(StorageService.class);
+            Mockito.when(almacenamiento.publicUrl(ArgumentMatchers.anyString()))
+                    .thenAnswer(i -> "https://cdn.test/" + i.getArgument(0));
+            return almacenamiento;
+        }
     }
 
     @Autowired
@@ -87,11 +106,15 @@ abstract class SecurityTestSupport {
     @Autowired
     protected VehicleService vehicleService;
 
+    // NUEVO
+    @Autowired
+    protected VehicleImageService vehicleImageService;
+
     protected MockMvc mvc;
 
     @BeforeEach
     void prepararMvc() {
-        Mockito.reset(vehicleService);
+        Mockito.reset(vehicleService, vehicleImageService);   // NUEVO: se reinicia también el de fotos
         FilterChainProxy cadenaDeSeguridad =
                 context.getBean("springSecurityFilterChain", FilterChainProxy.class);
         mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(cadenaDeSeguridad).build();

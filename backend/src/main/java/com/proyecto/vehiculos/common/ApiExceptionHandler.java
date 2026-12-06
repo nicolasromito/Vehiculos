@@ -1,5 +1,8 @@
 package com.proyecto.vehiculos.common;
 
+import com.proyecto.vehiculos.image.ImageProcessingException;
+import com.proyecto.vehiculos.image.InvalidImageException;
+import com.proyecto.vehiculos.storage.StorageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -46,6 +50,32 @@ public class ApiExceptionHandler {
         log.debug("Recurso no encontrado: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Recurso no encontrado"));
     }
+
+    // ------------------------------------------------------------- NUEVO: fotos
+
+    /** NUEVO. El mensaje de InvalidImageException está pensado para el usuario: se muestra tal cual. */
+    @ExceptionHandler(InvalidImageException.class)
+    ResponseEntity<Map<String, String>> imagenInvalida(InvalidImageException ex) {
+        log.debug("Foto rechazada: {}", ex.getMessage());
+        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    }
+
+    /** NUEVO. Fallos internos al procesar o guardar: el detalle va al log, al cliente un mensaje genérico. */
+    @ExceptionHandler({StorageException.class, ImageProcessingException.class})
+    ResponseEntity<Map<String, String>> falloDeImagen(RuntimeException ex) {
+        log.error("Fallo al procesar o guardar una foto", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "No se pudo guardar la foto. Probá de nuevo en unos minutos"));
+    }
+
+    /** NUEVO. El archivo supera el límite multipart de Spring (413). */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<Map<String, String>> archivoDemasiadoGrande() {
+        return ResponseEntity.status(413)
+                .body(Map.of("error", "La foto supera el tamaño máximo de 10 MB"));
+    }
+
+    // --------------------------------------------------------------------------
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<Map<String, String>> conflicto(DataIntegrityViolationException ex) {
