@@ -34,3 +34,30 @@ export type Page<T> = {
   totalElements: number;
   totalPages: number;
 };
+
+export type AdminImage = {
+  id: number;
+  displayOrder: number;
+  primary: boolean;
+  width: number;
+  height: number;
+  urls: ImageUrls;
+};
+
+export type AdminVehicle = Omit<VehicleSummary, "cover"> & {
+  available: boolean;
+  createdAt: string;
+  updatedAt: string;
+  images: AdminImage[];
+};
+
+export type VehicleInput = {
+  name: string;
+  year: number;
+  mileage: number;
+  fuelType: string;
+  transmission: string;
+  price: number;
+  currency: "ARS" | "USD";
+  publicationUrl: string;
+};

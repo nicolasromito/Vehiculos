@@ -10,7 +10,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: ${imgHost}`,
+  `img-src 'self' data: blob: ${imgHost}`,
   "font-src 'self'",
   `connect-src 'self'${esDesarrollo ? " ws: wss:" : ""}`,
   "object-src 'none'",
@@ -20,6 +20,11 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Tope del cuerpo que Next copia en memoria cuando hay proxy.ts.
+    // Foto de 10 MB + multipart: dejamos margen.
+    proxyClientMaxBodySize: "12mb",
+  },
   async rewrites() {
     const api = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8080";
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];

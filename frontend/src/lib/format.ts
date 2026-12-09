@@ -23,11 +23,16 @@ export function formatearKm(km: number): string {
 const COMBUSTIBLES: Record<string, string> = {
   NAFTA: "Nafta",
   DIESEL: "Diésel",
+  GNC: "GNC",
+  HIBRIDO: "Híbrido",
+  ELECTRICO: "Eléctrico",
+  OTRO: "Otro",
 };
 
 const TRANSMISIONES: Record<string, string> = {
   MANUAL: "Manual",
   AUTOMATICA: "Automática",
+  OTRA: "Otra",
 };
 
 // Para valores que todavía no conocemos (hay más tipos de combustible):
