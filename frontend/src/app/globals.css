@@ -1,24 +1,162 @@
 @import "tailwindcss";
 
+/* "dark:" se activa cuando <html> tiene la clase "dark" (siempre, ver layout.tsx) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #09080c;
+  --foreground: #f5f3f7;
+  --acento: #c026d3;
+  --acento-secundario: #7c3aed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-acento: var(--acento);
+  --color-acento-secundario: var(--acento-secundario);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--background);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
+}
+
+/* Fondo: luz suave magenta/violeta arriba a la derecha y oscurecimiento en los bordes */
+/* Fondo: luces arriba a la derecha, curva con transición gradual y remate suave abajo a la izquierda */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 42vmax at 96% 12%, rgba(255, 131, 22, 0.14), transparent 72%),
+    radial-gradient(
+      circle 95vmax at 85% 15%,
+      rgba(192, 38, 211, 0.14) 0%,
+      rgba(124, 48, 238, 0.1) 28%,
+      rgba(7, 7, 10, 0.55) 56%,
+      rgba(7, 7, 10, 0.82) 76%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 52vmax at 0% 100%,
+      rgba(221, 26, 255, 0.11) 0%,
+      rgba(89, 27, 85, 0.28) 45%,
+      transparent 82%
+    );
+}
+
+@keyframes brillo-diagonal-glow {
+  0%, 35% {
+    background-position: 100% 0%;
+  }
+  100% {
+    background-position: 0% 100%;
+  }
+}
+
+.texto-brillo-acento {
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-size: 320% 320%;
+  background-image: linear-gradient(
+    225deg,
+    #c026d3 0%,
+    #a855f7 46.8%,
+    #f0abfc 49.2%,
+    #ffffff 50%,
+    #f0abfc 50.8%,
+    #a855f7 53.2%,
+    #c026d3 100%
+  );
+  animation: brillo-diagonal-glow 6s linear infinite;
+}
+
+.card-glow-wrapper {
+  position: relative;
+  border-radius: 16px;
+  padding: 1.5px;
+  overflow: hidden;
+  background: #121017;
+}
+
+.card-glow-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  border-radius: 15px;
+  background: #0e0d12;
+  overflow: hidden;
+}
+
+.card-spin {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.35;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.card-glow-wrapper:hover .card-spin {
+  opacity: 0.95;
+}
+
+.card-spin::before {
+  content: "";
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 260deg,
+    rgba(192, 38, 211, 0.28) 295deg,
+    #fdf4ff 325deg,
+    rgba(124, 58, 237, 0.45) 350deg,
+    transparent 360deg
+  );
+  animation: card-speen 7s linear infinite, card-woah 4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.card-glow-wrapper:hover .card-spin::before {
+  animation-play-state: running;
+}
+
+.card-spin-blur {
+  filter: blur(18px);
+}
+
+.card-spin-intense {
+  opacity: 0.2;
+}
+
+.card-glow-wrapper:hover .card-spin-intense {
+  opacity: 0.75;
+}
+
+@keyframes card-speen {
+  0% {
+    rotate: 0deg;
+  }
+  100% {
+    rotate: 360deg;
+  }
+}
+
+@keyframes card-woah {
+  0%, 100% {
+    scale: 1;
+  }
+  50% {
+    scale: 0.85;
+  }
 }

@@ -10,8 +10,17 @@ export default function NuevoVehiculo() {
   const router = useRouter();
 
   async function crear(datos: VehicleInput) {
-    await escribirJson<AdminVehicle>("/api/admin/vehicles", "POST", datos);
-    router.push("/admin");
+    const creado = await escribirJson<AdminVehicle>(
+      "/api/admin/vehicles",
+      "POST",
+      datos,
+    );
+    // Si el backend no devolvió el id, volvemos al listado como antes.
+    router.push(
+      creado && Number.isFinite(creado.id)
+        ? `/admin/vehiculos/${creado.id}/fotos`
+        : "/admin",
+    );
   }
 
   return (

@@ -1,8 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import VehicleCard from "@/components/VehicleCard";
+import SiteHeader from "@/components/SiteHeader";
 import { listarVehiculos, obtenerVehiculo } from "@/lib/api";
+import { Oswald , Space_Mono} from "next/font/google";
 
+const tituloFont = Oswald({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
+const kickerFont = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
 const POR_PAGINA = 12;
 const PAGINA_MAXIMA = 100000;
 
@@ -34,14 +45,24 @@ export default async function Home({ searchParams }: Props) {
     datos.content.map((v) => obtenerVehiculo(v.id).catch(() => null)),
   );
 
-  return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold">Vehículos en venta</h1>
+   return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <header className="mb-10 text-center">
+        <p className={`${kickerFont.className} mb-3 text-xs uppercase tracking-[0.22em] text-amber-400`}>
+          SELECCIÓN EXCLUSIVA — VEHÍCULOS VERIFICADOS
+        </p>
+
+        <h1
+          className={`${tituloFont.className} text-4xl font-bold uppercase tracking-[0.04em] text-[#f2efe9] sm:text-5xl md:text-6xl`}
+        >
+          AUTOS DISPONIBLES
+        </h1>
+
         {datos.totalElements > 0 && (
-          <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-            {datos.totalElements}{" "}
-            {datos.totalElements === 1 ? "vehículo" : "vehículos"}
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-neutral-400 sm:text-base">
+            Autos y motos con historial verificado. Financiación y transferencia en el día.
           </p>
         )}
       </header>
@@ -67,6 +88,7 @@ export default async function Home({ searchParams }: Props) {
         <Paginacion actual={pagina} total={datos.totalPages} />
       )}
     </main>
+    </>
   );
 }
 
