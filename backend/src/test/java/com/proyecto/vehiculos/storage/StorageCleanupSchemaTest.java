@@ -1,5 +1,7 @@
 package com.proyecto.vehiculos.storage;
 
+import com.proyecto.vehiculos.database.SpringPostgresTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -17,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @SpringBootTest
 @Transactional
-class StorageCleanupSchemaTest {
+class StorageCleanupSchemaTest extends SpringPostgresTestSupport {
 
     @Autowired
     private JdbcTemplate jdbc;

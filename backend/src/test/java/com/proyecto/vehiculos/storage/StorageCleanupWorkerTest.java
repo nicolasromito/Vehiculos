@@ -1,5 +1,7 @@
 package com.proyecto.vehiculos.storage;
 
+import com.proyecto.vehiculos.database.SpringPostgresTestSupport;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -18,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
-class StorageCleanupWorkerTest {
+class StorageCleanupWorkerTest extends SpringPostgresTestSupport {
 
     @Autowired
     private StorageCleanupWorker worker;

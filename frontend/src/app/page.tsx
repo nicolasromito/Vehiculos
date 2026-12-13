@@ -50,9 +50,9 @@ export default async function Home({ searchParams }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <header className="mb-10 text-center">
-        <p className={`${kickerFont.className} mb-3 text-xs uppercase tracking-[0.22em] text-amber-400`}>
+        {/* <p className={`${kickerFont.className} mb-3 text-xs uppercase tracking-[0.22em] text-amber-400`}>
           SELECCIÓN EXCLUSIVA — VEHÍCULOS VERIFICADOS
-        </p>
+        </p> */}
 
         <h1
           className={`${tituloFont.className} text-4xl font-bold uppercase tracking-[0.04em] text-[#f2efe9] sm:text-5xl md:text-6xl`}
