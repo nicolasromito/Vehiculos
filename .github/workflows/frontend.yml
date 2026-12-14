@@ -29,3 +29,37 @@ jobs:
       - name: Compilar
         working-directory: frontend
         run: npm run build
+
+  pruebas-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: frontend
+        run: npm ci
+
+      - name: Instalar el navegador
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas en el navegador
+        working-directory: frontend
+        run: npx playwright test
+
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-playwright
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
