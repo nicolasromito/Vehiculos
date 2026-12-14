@@ -3,17 +3,17 @@ import { redirect } from "next/navigation";
 import VehicleCard from "@/components/VehicleCard";
 import SiteHeader from "@/components/SiteHeader";
 import { listarVehiculos, obtenerVehiculo } from "@/lib/api";
-import { Oswald , Space_Mono} from "next/font/google";
+import { Oswald } from "next/font/google";
 
 const tituloFont = Oswald({
   subsets: ["latin"],
   weight: ["600", "700"],
 });
 
-const kickerFont = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
+// const kickerFont = Space_Mono({
+//   subsets: ["latin"],
+//   weight: ["400", "700"],
+// });
 const POR_PAGINA = 12;
 const PAGINA_MAXIMA = 100000;
 
