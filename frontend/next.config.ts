@@ -20,6 +20,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Solo la imagen Docker lo activa (NEXT_OUTPUT=standalone); el resto compila normal.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   experimental: {
     // Tope del cuerpo que Next copia en memoria cuando hay proxy.ts.
     // Foto de 10 MB + multipart: dejamos margen.
