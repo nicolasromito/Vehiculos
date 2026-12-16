@@ -164,6 +164,7 @@ test.describe("seguridad del navegador", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toContain("unsafe-eval"); // produccion no lo necesita
     expect(cabeceras["x-content-type-options"]).toBe("nosniff");
+    expect(cabeceras["x-powered-by"]).toBeUndefined();
     expect(cabeceras["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   });
 });

@@ -4,3 +4,8 @@ spring:
     url: ${DB_URL}
     username: ${DB_APP_USER}
     password: ${DB_APP_PASSWORD}
+
+server:
+  # Detras de un proxy: la IP real del cliente sale de X-Forwarded-For, pero solo si el
+  # mensaje llega de un proxy de confianza (server.tomcat.remoteip.internal-proxies).
+  forward-headers-strategy: native

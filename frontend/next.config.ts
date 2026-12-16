@@ -20,6 +20,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   // Solo la imagen Docker lo activa (NEXT_OUTPUT=standalone); el resto compila normal.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   experimental: {
